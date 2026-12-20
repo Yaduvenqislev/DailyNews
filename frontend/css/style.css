@@ -53,3 +53,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 1.5rem 2rem; }
 .card .body { padding: .75rem 1rem; }
 .card h3 { margin: 0 0 .5rem; font-size: 1.05rem; }
 .card .meta { color: var(--muted); font-size: .8rem; }
+
+.section-head { display: flex; align-items: center; gap: 1rem; }
+.muted, .tag { color: var(--muted); font-size: .85rem; }
+.tag { margin-left: .5rem; }

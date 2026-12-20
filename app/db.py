@@ -11,7 +11,11 @@ CREATE TABLE IF NOT EXISTS feeds (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     url         TEXT NOT NULL UNIQUE,
     title       TEXT,
+    category    TEXT,
     enabled     INTEGER NOT NULL DEFAULT 1,
+    from_config INTEGER NOT NULL DEFAULT 0,
+    last_fetched_at TEXT,
+    last_error  TEXT,
     created_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -54,6 +58,22 @@ def get_connection():
         conn.close()
 
 
+# Colonnes ajoutées après la première version : ajoutées aux bases existantes.
+_MIGRATIONS = {
+    "feeds": {
+        "category": "TEXT",
+        "from_config": "INTEGER NOT NULL DEFAULT 0",
+        "last_fetched_at": "TEXT",
+        "last_error": "TEXT",
+    },
+}
+
+
 def init_db() -> None:
     with get_connection() as conn:
         conn.executescript(SCHEMA)
+        for table, columns in _MIGRATIONS.items():
+            existing = {r["name"] for r in conn.execute(f"PRAGMA table_info({table})")}
+            for name, ddl in columns.items():
+                if name not in existing:
+                    conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}")
