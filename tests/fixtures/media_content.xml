@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+<channel><title>Cyber</title><link>https://example.com</link><description>d</description>
+<item>
+  <title>Faille critique &amp; correctif</title>
+  <link>https://example.com/faille</link>
+  <guid>https://example.com/faille</guid>
+  <description>&lt;p&gt;Un  &lt;b&gt;correctif&lt;/b&gt; est disponible.&lt;/p&gt;</description>
+  <pubDate>Fri, 18 Dec 2026 15:54:00 GMT</pubDate>
+  <media:content url="https://cdn.example.com/faille.png" medium="image"/>
+</item>
+</channel></rss>

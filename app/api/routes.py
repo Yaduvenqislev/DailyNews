@@ -3,7 +3,7 @@
 from fastapi import APIRouter, HTTPException, Query, status
 
 from app import __version__
-from app.models import Article, Feed, FeedCreate
+from app.models import Article, Feed, FeedCreate, RefreshResult
 from app.services import feeds as feed_service
 
 router = APIRouter(prefix="/api")
@@ -21,7 +21,7 @@ def get_feeds():
 
 @router.post("/feeds", response_model=Feed, status_code=status.HTTP_201_CREATED)
 def create_feed(payload: FeedCreate):
-    feed = feed_service.add_feed(str(payload.url), payload.title)
+    feed = feed_service.add_feed(str(payload.url), payload.title, payload.category)
     if feed is None:
         raise HTTPException(status.HTTP_409_CONFLICT, "Ce flux existe déjà.")
     return feed
@@ -33,6 +33,15 @@ def remove_feed(feed_id: int):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Flux introuvable.")
 
 
+@router.post("/refresh", response_model=list[RefreshResult])
+def refresh():
+    """Relit feeds.toml et télécharge tous les flux actifs."""
+    return feed_service.refresh_all()
+
+
 @router.get("/articles", response_model=list[Article])
-def get_articles(limit: int = Query(50, ge=1, le=500)):
-    return feed_service.list_articles(limit)
+def get_articles(
+    limit: int = Query(50, ge=1, le=500),
+    category: str | None = None,
+):
+    return feed_service.list_articles(limit, category)

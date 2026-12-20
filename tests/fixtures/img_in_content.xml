@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+<title>Tech</title><id>urn:tech</id><updated>2026-12-19T08:30:08Z</updated>
+<entry>
+  <title>Un outil open source</title>
+  <id>urn:tech:1</id>
+  <link href="https://example.com/outil"/>
+  <updated>2026-12-19T08:30:08Z</updated>
+  <content type="html">&lt;p&gt;Intro&lt;/p&gt;&lt;img alt="x" src="/images/outil.jpg"&gt;</content>
+</entry>
+<entry>
+  <title>Sans image</title>
+  <id>urn:tech:2</id>
+  <link href="https://example.com/sans-image"/>
+  <updated>2026-12-18T08:00:00Z</updated>
+  <summary>Rien à voir.</summary>
+</entry>
+</feed>

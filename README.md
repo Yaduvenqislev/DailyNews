@@ -5,7 +5,7 @@ affichée en maçonnerie avec une image illustrative par article.
 
 ## Stack
 
-- **Backend** : Python 3.11+, FastAPI, SQLite (stdlib), feedparser (étape 2)
+- **Backend** : Python 3.11+, FastAPI, SQLite (stdlib), feedparser + httpx pour la collecte
 - **Front** : HTML / CSS / JavaScript vanilla, servi par FastAPI, sans étape de build
 
 ## Lancer l'application
@@ -19,7 +19,29 @@ python run.py
 
 Puis ouvrir http://127.0.0.1:8000. La base `data/daily_news.db` est créée au premier lancement.
 
-Variables d'environnement facultatives : `DAILY_NEWS_PORT`, `DAILY_NEWS_HOST`, `DAILY_NEWS_DB`.
+Variables d'environnement facultatives : `DAILY_NEWS_PORT`, `DAILY_NEWS_HOST`, `DAILY_NEWS_DB`,
+`DAILY_NEWS_FEEDS_FILE` (autre fichier de flux), `DAILY_NEWS_AUTO_REFRESH=0` (coupe l'actualisation
+automatique), `DAILY_NEWS_FETCH_TIMEOUT` (secondes, 15 par défaut).
+
+## Flux RSS
+
+Les flux se configurent dans [`feeds.toml`](feeds.toml) : titre, URL, thème (`category`) et
+`enabled` facultatif. Le fichier est relu au démarrage et à chaque actualisation, sans redémarrage.
+Retirer un flux du fichier le supprime de l'application avec ses articles.
+
+Flux par défaut :
+
+| Thème | Source |
+|---|---|
+| CyberSécurité | Le Monde Informatique – Cybersécurité & Conformité |
+| IA | ActuIA |
+| Tech | Korben |
+| Jeux-Vidéos | Gameblog |
+
+L'actualisation se fait au démarrage, puis toutes les `refresh_minutes` minutes, ou à la demande
+(bouton « Actualiser les flux » ou `POST /api/refresh`). L'image de chaque article est prise, dans
+l'ordre, dans `<media:content>`, `<media:thumbnail>`, une `<enclosure>` image, puis la première
+`<img>` du contenu.
 
 ## Tests
 
@@ -33,13 +55,17 @@ pytest
 ```
 daily-news/
 ├── run.py                  # Point d'entrée local (uvicorn avec rechargement auto)
+├── feeds.toml              # Flux RSS configurés
 ├── app/
 │   ├── main.py             # App FastAPI : API + fichiers du front
 │   ├── config.py           # Chemins, hôte, port
+│   ├── feeds_config.py     # Lecture de feeds.toml
 │   ├── db.py               # Connexion SQLite et schéma (feeds, articles)
 │   ├── models.py           # Schémas Pydantic de l'API
 │   ├── api/routes.py       # Routes /api/*
-│   └── services/feeds.py   # Logique flux/articles (collecte RSS à l'étape 2)
+│   └── services/
+│       ├── collector.py    # Téléchargement + parsing d'un flux (image, résumé, date)
+│       └── feeds.py        # Flux/articles en base, synchro feeds.toml, actualisation
 ├── frontend/
 │   ├── index.html
 │   ├── css/style.css
@@ -54,13 +80,14 @@ daily-news/
 |---|---|---|
 | GET | `/api/health` | État du serveur |
 | GET | `/api/feeds` | Liste des flux |
-| POST | `/api/feeds` | Ajouter un flux `{ "url": "...", "title": "..." }` |
+| POST | `/api/feeds` | Ajouter un flux à la main `{ "url": "...", "title": "...", "category": "..." }` |
 | DELETE | `/api/feeds/{id}` | Supprimer un flux |
-| GET | `/api/articles?limit=50` | Derniers articles |
+| POST | `/api/refresh` | Relire `feeds.toml` et télécharger les flux (bilan par flux) |
+| GET | `/api/articles?limit=50&category=IA` | Derniers articles, filtrables par thème |
 
 ## Feuille de route
 
 1. ✅ Bases de l'application
-2. Collecte des flux RSS (flux par défaut)
+2. ✅ Collecte des flux RSS (flux par défaut)
 3. Premier jet du front (maçonnerie + image illustrative)
 4. Fonctionnalités supplémentaires et polissage

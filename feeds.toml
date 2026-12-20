@@ -1,0 +1,36 @@
+# Flux RSS de Daily News.
+#
+# Ce fichier est relu au démarrage et à chaque actualisation :
+# pas besoin de redémarrer l'application après une modification.
+#
+# Pour chaque flux :
+#   title    : nom affiché
+#   url      : adresse du flux RSS / Atom
+#   category : thème (libre)
+#   enabled  : false pour mettre un flux en pause sans le supprimer (facultatif)
+#
+# Retirer un flux de ce fichier le supprime de l'application, avec ses articles.
+# Les flux ajoutés à la main via l'API ne sont pas concernés.
+
+# Actualisation automatique, en minutes (0 pour la désactiver).
+refresh_minutes = 30
+
+[[feeds]]
+title = "Le Monde Informatique – Cybersécurité"
+url = "https://www.lemondeinformatique.fr/flux/cybersecurite-conformite.xml"
+category = "CyberSécurité"
+
+[[feeds]]
+title = "ActuIA"
+url = "https://www.actuia.com/feed/"
+category = "IA"
+
+[[feeds]]
+title = "Korben"
+url = "https://korben.info/feed"
+category = "Tech"
+
+[[feeds]]
+title = "Gameblog"
+url = "https://www.gameblog.fr/rss.php"
+category = "Jeux-Vidéos"

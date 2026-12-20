@@ -16,4 +16,5 @@ const Api = {
   addFeed: (url) => Api.request("/feeds", { method: "POST", body: JSON.stringify({ url }) }),
   deleteFeed: (id) => Api.request(`/feeds/${id}`, { method: "DELETE" }),
   listArticles: () => Api.request("/articles"),
+  refresh: () => Api.request("/refresh", { method: "POST" }),
 };

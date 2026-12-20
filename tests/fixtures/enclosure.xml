@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<channel><title>JV</title><link>https://example.com</link><description></description>
+<item>
+  <title>Un nouveau jeu</title>
+  <link>https://example.com/jeu</link>
+  <description>Texte brut.</description>
+  <pubDate>Sat, 19 Dec 2026 16:09:22 +0100</pubDate>
+  <enclosure url="https://cdn.example.com/jeu.jpg" length="0" type="image/jpg"/>
+</item>
+</channel></rss>
