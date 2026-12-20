@@ -9,6 +9,7 @@ FIXTURES = Path(__file__).parent / "fixtures"
 
 CONF = """
 refresh_minutes = 0
+retention_days = 0  # les fixtures ont des dates fixes : pas de suppression ici
 
 [[feeds]]
 title = "Cyber"

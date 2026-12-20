@@ -32,6 +32,12 @@ class Article(BaseModel):
     image_url: str | None
     published_at: str | None
     has_content: bool = False
+    archived: bool = False
+
+
+class ArchiveState(BaseModel):
+    id: int
+    archived: bool
 
 
 class ArticleContent(BaseModel):

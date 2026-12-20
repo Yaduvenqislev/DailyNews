@@ -10,6 +10,10 @@ def isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DB_PATH", tmp_path / "test.db")
     monkeypatch.setattr(config, "FEEDS_FILE", tmp_path / "feeds.toml")
     monkeypatch.setattr(config, "AUTO_REFRESH", False)
+    from app.feeds_config import DEFAULT_RETENTION_DAYS
+    from app.services import feeds as feed_service
+
+    monkeypatch.setattr(feed_service, "_retention_days", DEFAULT_RETENTION_DAYS)
     return tmp_path
 
 

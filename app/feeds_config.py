@@ -7,6 +7,9 @@ from pathlib import Path
 from app import config
 
 
+DEFAULT_RETENTION_DAYS = 7
+
+
 class FeedsConfigError(Exception):
     """Fichier de configuration des flux absent ou invalide."""
 
@@ -23,6 +26,8 @@ class FeedConfig:
 class FeedsSettings:
     feeds: list[FeedConfig]
     refresh_minutes: int = 30
+    # Les articles plus vieux que ça sont supprimés (sauf archivés). 0 = jamais.
+    retention_days: int = DEFAULT_RETENTION_DAYS
 
 
 def load_feeds_config(path: Path | None = None) -> FeedsSettings:
@@ -38,6 +43,10 @@ def load_feeds_config(path: Path | None = None) -> FeedsSettings:
     refresh = data.get("refresh_minutes", 30)
     if not isinstance(refresh, int) or refresh < 0:
         raise FeedsConfigError("refresh_minutes doit être un entier >= 0.")
+
+    retention = data.get("retention_days", DEFAULT_RETENTION_DAYS)
+    if not isinstance(retention, int) or isinstance(retention, bool) or retention < 0:
+        raise FeedsConfigError("retention_days doit être un entier >= 0.")
 
     feeds: list[FeedConfig] = []
     seen: set[str] = set()
@@ -56,4 +65,4 @@ def load_feeds_config(path: Path | None = None) -> FeedsSettings:
                 enabled=bool(raw.get("enabled", True)),
             )
         )
-    return FeedsSettings(feeds=feeds, refresh_minutes=refresh)
+    return FeedsSettings(feeds=feeds, refresh_minutes=refresh, retention_days=retention)

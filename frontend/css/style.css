@@ -169,6 +169,13 @@ button { cursor: pointer; }
   color: color-mix(in srgb, var(--c) 55%, var(--ink));
 }
 .chip[aria-pressed="true"] .count { color: inherit; opacity: .75; }
+.chip svg {
+  width: 14px; height: 14px; margin-left: -2px;
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round;
+}
+.chip[aria-pressed="true"] svg { fill: currentColor; }
+/* Archives : rangé à droite, à part des thèmes. */
+.chip-archives { margin-left: auto; }
 
 /* --- Maçonnerie ------------------------------------------------------------- */
 
@@ -278,7 +285,37 @@ main { padding-top: 22px; padding-bottom: 48px; }
   font-size: .82rem;
 }
 .card-foot .source { font-weight: 500; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.card-foot time { flex: none; }
+.card-meta { flex: none; display: flex; align-items: center; gap: 6px; }
+
+/* Petites icônes discrètes du pied de carte, au-dessus du lien qui couvre la carte. */
+.avail, .card-archive {
+  position: relative;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  width: 24px; height: 24px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+.avail svg, .card-archive svg {
+  width: 15px; height: 15px;
+  fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.avail { cursor: pointer; opacity: .75; }
+.avail.is-local { color: color-mix(in srgb, var(--c) 70%, var(--muted)); opacity: 1; }
+
+.card-archive {
+  padding: 0;
+  border: none;
+  background: none;
+  opacity: .55;
+  transition: opacity .2s, color .2s, background-color .2s;
+}
+.card:hover .card-archive, .card-archive:focus-visible { opacity: 1; }
+.card-archive:hover { color: var(--ink); background: var(--surface-2); }
+.card-archive[aria-pressed="true"] { opacity: 1; color: color-mix(in srgb, var(--c) 75%, var(--ink)); }
+.card-archive[aria-pressed="true"] svg { fill: currentColor; }
 
 /* Filet de couleur du thème en haut de chaque carte (sous l'image s'il y en a une). */
 .card-body { border-top: 3px solid color-mix(in srgb, var(--c) 70%, var(--surface)); }
@@ -413,8 +450,20 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 .reader-meta { margin: 0; color: var(--muted); font-size: .88rem; }
 .reader-summary { margin: 4px 0 6px; font-size: 1.02rem; line-height: 1.6; }
-.reader-link { align-self: flex-start; text-decoration: none; }
-.reader-link.is-secondary { margin-top: 8px; }
+.reader-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }
+.reader-link { text-decoration: none; }
+
+.archive-btn { grid-auto-flow: column; gap: 8px; }
+.archive-btn svg {
+  width: 16px; height: 16px;
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round;
+}
+.archive-btn[aria-pressed="true"] {
+  color: color-mix(in srgb, var(--c, var(--accent)) 70%, var(--ink));
+  border-color: color-mix(in srgb, var(--c, var(--accent)) 45%, var(--line));
+  background: color-mix(in srgb, var(--c, var(--accent)) 12%, var(--surface));
+}
+.archive-btn[aria-pressed="true"] svg { fill: currentColor; }
 
 /* Texte complet de l'article, quand le flux le fournit. */
 .reader-content {

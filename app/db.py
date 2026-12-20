@@ -30,7 +30,17 @@ CREATE TABLE IF NOT EXISTS articles (
     image_url     TEXT,
     published_at  TEXT,
     fetched_at    TEXT NOT NULL DEFAULT (datetime('now')),
+    archived_at   TEXT,
     UNIQUE (feed_id, guid)
+);
+
+-- Articles sans date déjà supprimés par la rétention : on ne les réimporte pas
+-- tant qu'ils restent dans le flux (les articles datés sont filtrés par leur date).
+CREATE TABLE IF NOT EXISTS purged (
+    feed_id    INTEGER NOT NULL REFERENCES feeds(id) ON DELETE CASCADE,
+    guid       TEXT NOT NULL,
+    purged_at  TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (feed_id, guid)
 );
 
 CREATE INDEX IF NOT EXISTS idx_articles_published ON articles(published_at DESC);
@@ -69,6 +79,7 @@ _MIGRATIONS = {
     },
     "articles": {
         "content": "TEXT",
+        "archived_at": "TEXT",
     },
 }
 

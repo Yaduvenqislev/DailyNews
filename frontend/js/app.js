@@ -7,12 +7,32 @@ function el(tag, attrs = {}, text) {
   return node;
 }
 
+// Filtre spécial : articles archivés (gardés indéfiniment).
+const ARCHIVES = Symbol("archives");
+
 const state = {
   articles: [],
+  archives: [],
   feeds: [],
-  filter: null, // null = tous les thèmes
+  filter: null, // null = tous les thèmes, un thème, ou ARCHIVES
   categoryColors: new Map(),
 };
+
+// --- Icônes -------------------------------------------------------------------------
+
+const ICONS = {
+  bookmark: '<path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z"/>',
+  local: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+  external: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+};
+
+function icon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = ICONS[name];
+  return svg;
+}
 
 // --- Thème clair / sombre ------------------------------------------------------
 
@@ -84,13 +104,14 @@ function renderFilters() {
   for (const a of state.articles) {
     if (a.feed_category) counts.set(a.feed_category, (counts.get(a.feed_category) || 0) + 1);
   }
-  if (state.filter && !counts.has(state.filter)) state.filter = null;
+  if (state.filter && state.filter !== ARCHIVES && !counts.has(state.filter)) state.filter = null;
 
   const chip = (label, value, count, color) => {
     const btn = el("button", { type: "button", className: "chip" });
     btn.style.setProperty("--c", color);
     btn.setAttribute("aria-pressed", String(state.filter === value));
-    if (value) btn.append(el("span", { className: "dot" }));
+    if (value === ARCHIVES) btn.append(icon("bookmark"));
+    else if (value) btn.append(el("span", { className: "dot" }));
     btn.append(el("span", {}, label), el("span", { className: "count" }, String(count)));
     btn.addEventListener("click", () => {
       state.filter = value;
@@ -104,6 +125,10 @@ function renderFilters() {
   for (const cat of [...counts.keys()].sort((a, b) => a.localeCompare(b, "fr"))) {
     bar.append(chip(cat, cat, counts.get(cat), colorOf(cat)));
   }
+  const archives = chip("Archives", ARCHIVES, state.archives.length, "var(--accent)");
+  archives.classList.add("chip-archives");
+  archives.title = "Articles gardés indéfiniment";
+  bar.append(archives);
 }
 
 // --- Maçonnerie --------------------------------------------------------------------
@@ -119,6 +144,7 @@ const masonryObserver = new ResizeObserver((entries) => {
 
 function renderCard(a) {
   const card = el("article", { className: "card" });
+  card.dataset.id = a.id;
   card.style.setProperty("--c", colorOf(a.feed_category));
 
   if (a.image_url) {
@@ -152,11 +178,32 @@ function renderCard(a) {
 
   const foot = el("div", { className: "card-foot" });
   foot.append(el("span", { className: "source" }, a.feed_title || ""));
+  const meta = el("span", { className: "card-meta" });
   const date = parseUtc(a.published_at);
   if (date) {
     const time = el("time", { dateTime: date.toISOString(), title: fullDate.format(date) }, relativeTime(date));
-    foot.append(time);
+    meta.append(time);
   }
+
+  // Article complet lisible ici, ou seulement un résumé (lecture sur le site).
+  const availLabel = a.has_content
+    ? "Article complet disponible ici"
+    : "Résumé seulement : l'article complet est sur le site";
+  const avail = el("span", { className: `avail${a.has_content ? " is-local" : ""}`, title: availLabel });
+  avail.setAttribute("role", "img");
+  avail.setAttribute("aria-label", availLabel);
+  avail.append(icon(a.has_content ? "local" : "external"));
+  avail.addEventListener("click", () => openReader(a));
+  meta.append(avail);
+
+  const archiveBtn = el("button", { type: "button", className: "card-archive" });
+  archiveBtn.dataset.archiveId = a.id;
+  archiveBtn.append(icon("bookmark"));
+  setArchiveButton(archiveBtn, a.archived);
+  archiveBtn.addEventListener("click", () => toggleArchive(a));
+  meta.append(archiveBtn);
+
+  foot.append(meta);
   body.append(foot);
 
   card.append(body);
@@ -168,7 +215,18 @@ function renderArticles() {
   masonryObserver.disconnect();
   container.replaceChildren();
 
-  if (!state.articles.length) {
+  if (state.filter === ARCHIVES && !state.archives.length) {
+    const empty = el("div", { className: "empty" });
+    empty.append(
+      el("h2", {}, "Aucun article archivé"),
+      el("p", {}, "Cliquez sur le marque-page d'un article pour le garder ici indéfiniment. "
+        + "Les autres articles sont supprimés après quelques jours."),
+    );
+    container.append(empty);
+    return;
+  }
+
+  if (state.filter !== ARCHIVES && !state.articles.length) {
     const empty = el("div", { className: "empty" });
     empty.append(
       el("h2", {}, "Aucun article pour l'instant"),
@@ -181,7 +239,9 @@ function renderArticles() {
     return;
   }
 
-  const visible = state.filter ? state.articles.filter((a) => a.feed_category === state.filter) : state.articles;
+  const visible = state.filter === ARCHIVES
+    ? state.archives
+    : state.filter ? state.articles.filter((a) => a.feed_category === state.filter) : state.articles;
   visible.forEach((a, i) => {
     const card = renderCard(a);
     card.style.setProperty("--i", i); // décalage de l'animation d'entrée
@@ -190,13 +250,60 @@ function renderArticles() {
   });
 }
 
+// --- Archives ------------------------------------------------------------------------
+
+function setArchiveButton(btn, archived) {
+  const label = archived ? "Retirer des archives" : "Archiver (garder indéfiniment)";
+  btn.setAttribute("aria-pressed", String(archived));
+  btn.setAttribute("aria-label", label);
+  btn.title = label;
+  const text = btn.querySelector("span");
+  if (text) text.textContent = archived ? "Archivé" : "Archiver";
+}
+
+const sortKey = (a) => a.published_at || "";
+
+async function toggleArchive(a) {
+  const archived = !a.archived;
+  try {
+    await Api.setArchived(a.id, archived);
+  } catch (err) {
+    setStatus(err.message, true);
+    return;
+  }
+  for (const item of [...state.articles, ...state.archives]) {
+    if (item.id === a.id) item.archived = archived;
+  }
+  if (archived) {
+    if (!state.archives.some((x) => x.id === a.id)) state.archives.push({ ...a, archived });
+    state.archives.sort((x, y) => sortKey(y).localeCompare(sortKey(x)));
+  } else {
+    state.archives = state.archives.filter((x) => x.id !== a.id);
+  }
+
+  for (const btn of document.querySelectorAll(`[data-archive-id="${a.id}"]`)) setArchiveButton(btn, archived);
+  if (readerArticle?.id === a.id) setArchiveButton(readerArchiveBtn, archived);
+  renderFilters();
+  // Dans la vue Archives, un article retiré disparaît sans réanimer toute la grille.
+  if (state.filter === ARCHIVES && !archived) {
+    document.querySelector(`.card[data-id="${a.id}"]`)?.remove();
+    if (!state.archives.length) renderArticles();
+  }
+}
+
 // --- Pop-up de lecture -------------------------------------------------------------
 
 const reader = $("#reader");
-let readerArticleId = null;
+const readerArchiveBtn = reader.querySelector(".reader-archive");
+let readerArticle = null;
+
+readerArchiveBtn.addEventListener("click", () => {
+  if (readerArticle) toggleArchive(readerArticle);
+});
 
 function openReader(a) {
-  readerArticleId = a.id;
+  readerArticle = a;
+  setArchiveButton(readerArchiveBtn, a.archived);
   const img = reader.querySelector(".reader-img");
   img.hidden = !a.image_url;
   img.src = a.image_url || "";
@@ -235,7 +342,7 @@ async function loadReaderContent(id, summary, content) {
   } catch {
     return; // on garde le résumé
   }
-  if (!html || readerArticleId !== id) return;
+  if (!html || readerArticle?.id !== id) return;
   content.innerHTML = html;
   content.hidden = false;
   summary.hidden = true;
@@ -245,10 +352,13 @@ async function loadReaderContent(id, summary, content) {
 
 async function loadAll() {
   try {
-    const [feeds, articles] = await Promise.all([Api.listFeeds(), Api.listArticles()]);
+    const [feeds, articles, archives] = await Promise.all([
+      Api.listFeeds(), Api.listArticles(), Api.listArchives(),
+    ]);
     $("#server-error").hidden = true;
     state.feeds = feeds;
     state.articles = articles;
+    state.archives = archives;
     updateCategoryColors();
     renderFilters();
     renderArticles();
@@ -259,6 +369,12 @@ async function loadAll() {
 }
 
 let refreshing = false;
+
+function setStatus(text, isError = false) {
+  const status = $("#refresh-status");
+  status.textContent = text;
+  status.classList.toggle("is-error", isError);
+}
 
 async function refresh() {
   if (refreshing) return;

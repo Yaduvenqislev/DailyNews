@@ -43,6 +43,16 @@ L'actualisation se fait au démarrage, puis toutes les `refresh_minutes` minutes
 l'ordre, dans `<media:content>`, `<media:thumbnail>`, une `<enclosure>` image, puis la première
 `<img>` du contenu.
 
+## Conservation et archives
+
+Les articles de plus de `retention_days` jours (7 par défaut, dans `feeds.toml` ; 0 pour tout
+garder) sont supprimés à chaque actualisation, et ne sont pas réimportés s'ils sont encore dans le
+flux. Le marque-page d'une carte ou de la pop-up archive un article : il est gardé indéfiniment et
+reste visible dans le filtre « Archives ». Retirer une source supprime aussi ses articles archivés.
+
+Sur chaque carte, une petite icône indique si l'article complet se lit dans l'application
+(page) ou s'il faut aller sur le site (flèche sortante).
+
 ## Tests
 
 ```bash
@@ -84,6 +94,8 @@ daily-news/
 | DELETE | `/api/feeds/{id}` | Supprimer un flux |
 | POST | `/api/refresh` | Relire `feeds.toml` et télécharger les flux (bilan par flux) |
 | GET | `/api/articles?limit=50&category=IA` | Derniers articles, filtrables par thème |
+| GET | `/api/articles?archived=true` | Articles archivés |
+| PUT / DELETE | `/api/articles/{id}/archive` | Archiver / désarchiver un article |
 
 ## Feuille de route
 
