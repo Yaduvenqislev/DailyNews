@@ -182,11 +182,12 @@ function renderArticles() {
   }
 
   const visible = state.filter ? state.articles.filter((a) => a.feed_category === state.filter) : state.articles;
-  for (const a of visible) {
+  visible.forEach((a, i) => {
     const card = renderCard(a);
+    card.style.setProperty("--i", i); // décalage de l'animation d'entrée
     container.append(card);
     masonryObserver.observe(card);
-  }
+  });
 }
 
 // --- Pop-up de lecture -------------------------------------------------------------

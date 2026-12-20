@@ -1,4 +1,14 @@
 /* Daily News : thème clair par défaut, sombre via [data-theme="dark"]. */
+
+/* Police des titres, embarquée pour fonctionner hors ligne (Fraunces, licence OFL). */
+@font-face {
+  font-family: "Fraunces";
+  src: url("/fonts/fraunces-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg: #e9ecf0;
   --surface: #ffffff;
@@ -6,16 +16,18 @@
   --ink: #1a1d23;
   --muted: #5d6573;
   --line: #d5dae1;
-  --accent: #2b50d6;
+  --accent: #4062c0;
   --danger: #c0262d;
   --shadow: 0 1px 2px rgba(26, 29, 35, .06), 0 4px 14px rgba(26, 29, 35, .05);
 
-  /* Couleurs des thèmes d'articles, attribuées par catégorie. */
-  --cat-0: #2b50d6; --cat-1: #c2410c; --cat-2: #0f7a5a;
-  --cat-3: #a3237e; --cat-4: #7a5a00; --cat-5: #5b3fc4;
+  /* Couleurs des thèmes d'articles (palette douce), attribuées par catégorie. */
+  --cat-0: #4f74ad; --cat-1: #b8704a; --cat-2: #4f8a6b;
+  --cat-3: #a85d78; --cat-4: #8a7a3a; --cat-5: #7a68b0;
 
   --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-read: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-title: "Fraunces", var(--font-read);
+  --ease-out: cubic-bezier(.22, .8, .3, 1);
   --radius: 12px;
   --gap: 18px;
   --col: 290px;
@@ -28,12 +40,12 @@
   --ink: #e7e9ee;
   --muted: #9aa2b0;
   --line: #333a45;
-  --accent: #8ea6ff;
+  --accent: #a3b6ee;
   --danger: #ff7b7f;
   --shadow: 0 1px 2px rgba(0, 0, 0, .35);
 
-  --cat-0: #8ea6ff; --cat-1: #ff9a62; --cat-2: #4fd1a5;
-  --cat-3: #f17cc9; --cat-4: #e0c055; --cat-5: #b4a1ff;
+  --cat-0: #9db8e3; --cat-1: #e5b08e; --cat-2: #9ccbb0;
+  --cat-3: #e0a5ba; --cat-4: #d6c88f; --cat-5: #bdb0e8;
 }
 
 * { box-sizing: border-box; }
@@ -84,10 +96,10 @@ button { cursor: pointer; }
 .brand { display: flex; align-items: baseline; gap: .9rem; min-width: 0; }
 .brand h1 {
   margin: 0;
-  font-family: var(--font-read);
+  font-family: var(--font-title);
   font-weight: 600;
-  font-size: 1.75rem;
-  letter-spacing: -.01em;
+  font-size: 1.85rem;
+  letter-spacing: -.02em;
   white-space: nowrap;
 }
 .today { margin: 0; color: var(--muted); white-space: nowrap; }
@@ -148,10 +160,15 @@ button { cursor: pointer; }
 }
 .chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
 .chip .count { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 400; }
+.chip { transition: background-color .2s, border-color .2s, color .2s; }
 .chip:hover { border-color: var(--c); }
-.chip[aria-pressed="true"] { background: var(--c); border-color: var(--c); color: var(--surface); }
-.chip[aria-pressed="true"] .dot { background: var(--surface); }
-.chip[aria-pressed="true"] .count { color: inherit; opacity: .8; }
+/* Filtre actif : teinte douce de la couleur du thème plutôt qu'un aplat vif. */
+.chip[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--c) 18%, var(--surface));
+  border-color: color-mix(in srgb, var(--c) 55%, var(--surface));
+  color: color-mix(in srgb, var(--c) 55%, var(--ink));
+}
+.chip[aria-pressed="true"] .count { color: inherit; opacity: .75; }
 
 /* --- Maçonnerie ------------------------------------------------------------- */
 
@@ -180,11 +197,27 @@ main { padding-top: 22px; padding-bottom: 48px; }
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   overflow: hidden;
+  transition: transform .25s var(--ease-out), box-shadow .25s var(--ease-out), border-color .25s;
+  /* Entrée en fondu décalé : --i est l'indice de la carte (posé en JS). */
+  animation: card-in .45s var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 14) * 45ms);
 }
 :root[data-theme="dark"] .card { border: 1px solid var(--line); }
+@keyframes card-in { from { opacity: 0; transform: translateY(14px); } }
 
-.card-media { background: var(--surface-2); }
+/* Survol : la carte se soulève, l'image zoome un peu, lueur douce du thème. */
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 2px 4px rgba(26, 29, 35, .05), 0 12px 28px color-mix(in srgb, var(--c) 24%, transparent);
+}
+:root[data-theme="dark"] .card:hover {
+  border-color: color-mix(in srgb, var(--c) 40%, var(--line));
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--c) 16%, transparent);
+}
+
+.card-media { background: var(--surface-2); overflow: hidden; }
 .card-media img {
+  transition: transform .5s var(--ease-out);
   display: block;
   width: 100%;
   height: auto;
@@ -195,24 +228,30 @@ main { padding-top: 22px; padding-bottom: 48px; }
 
 .card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; }
 
+.card:hover .card-media img { transform: scale(1.04); }
+
+/* Badge du thème : pastille teintée, texte assez foncé pour rester lisible. */
 .card-cat {
   align-self: flex-start;
-  color: var(--c);
-  font-size: .8rem;
+  color: color-mix(in srgb, var(--c) 65%, var(--ink));
+  background: color-mix(in srgb, var(--c) 15%, var(--surface));
+  padding: 2px 10px 2px 8px;
+  border-radius: 999px;
+  font-size: .78rem;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
-.card-cat::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.card-cat::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
 
 .card h2 {
   margin: 0;
-  font-family: var(--font-read);
+  font-family: var(--font-title);
   font-weight: 600;
-  font-size: 1.22rem;
-  line-height: 1.25;
-  letter-spacing: -.005em;
+  font-size: 1.18rem;
+  line-height: 1.28;
+  letter-spacing: -.01em;
 }
 .card h2 a { color: inherit; text-decoration: none; }
 /* Toute la carte est cliquable via le lien du titre. */
@@ -241,8 +280,8 @@ main { padding-top: 22px; padding-bottom: 48px; }
 .card-foot .source { font-weight: 500; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card-foot time { flex: none; }
 
-/* Carte sans image : un filet de couleur du thème pour garder du rythme. */
-.card.no-media { border-top: 4px solid var(--c); }
+/* Filet de couleur du thème en haut de chaque carte (sous l'image s'il y en a une). */
+.card-body { border-top: 3px solid color-mix(in srgb, var(--c) 70%, var(--surface)); }
 
 /* --- États vides / erreurs -------------------------------------------------- */
 
@@ -253,7 +292,7 @@ main { padding-top: 22px; padding-bottom: 48px; }
   text-align: center;
   color: var(--muted);
 }
-.empty h2 { color: var(--ink); font-family: var(--font-read); font-size: 1.5rem; margin: 0 0 .4rem; }
+.empty h2 { color: var(--ink); font-family: var(--font-title); font-size: 1.5rem; margin: 0 0 .4rem; }
 .empty .primary-btn { margin-top: 1rem; }
 
 .banner {
@@ -284,7 +323,7 @@ main { padding-top: 22px; padding-bottom: 48px; }
 @keyframes slide-in { from { transform: translateX(24px); opacity: 0; } }
 
 .drawer-head { display: flex; justify-content: space-between; align-items: center; }
-.drawer-head h2 { margin: 0; font-family: var(--font-read); font-size: 1.5rem; font-weight: 600; }
+.drawer-head h2 { margin: 0; font-family: var(--font-title); font-size: 1.5rem; font-weight: 600; }
 
 .feed-form { display: grid; gap: 8px; }
 .feed-form label { font-weight: 600; }
@@ -340,11 +379,25 @@ body:has(dialog[open]) { overflow: hidden; }
   color: var(--ink);
   box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
   overflow-y: auto;
+  /* Ouverture et fermeture en zoom + fondu (fermeture animée sur Chrome/Edge). */
+  opacity: 0;
+  transform: translateY(10px) scale(.95);
+  transition: opacity .22s var(--ease-out), transform .28s var(--ease-out),
+              overlay .28s allow-discrete, display .28s allow-discrete;
 }
 :root[data-theme="dark"] .reader { border: 1px solid var(--line); }
-.reader[open] { animation: pop-in .18s ease-out; }
-.reader::backdrop { background: rgba(10, 12, 16, .5); backdrop-filter: blur(6px); }
-@keyframes pop-in { from { transform: translateY(8px) scale(.98); opacity: 0; } }
+.reader[open] { opacity: 1; transform: none; }
+.reader::backdrop {
+  background: rgba(10, 12, 16, .5);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity .25s, overlay .28s allow-discrete, display .28s allow-discrete;
+}
+.reader[open]::backdrop { opacity: 1; }
+@starting-style {
+  .reader[open] { opacity: 0; transform: translateY(10px) scale(.95); }
+  .reader[open]::backdrop { opacity: 0; }
+}
 
 .reader-close { position: absolute; top: 12px; right: 12px; z-index: 1; }
 .reader-img { display: block; width: 100%; max-height: 360px; object-fit: cover; background: var(--surface-2); }
@@ -353,7 +406,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .reader-img[hidden] + .reader-body { padding-top: 60px; }
 .reader h2 {
   margin: 0;
-  font-family: var(--font-read);
+  font-family: var(--font-title);
   font-weight: 600;
   font-size: 1.7rem;
   line-height: 1.2;
@@ -396,4 +449,5 @@ body:has(dialog[open]) { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  .card:hover, .card:hover .card-media img { transform: none; }
 }
