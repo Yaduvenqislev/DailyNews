@@ -13,8 +13,9 @@ const Api = {
   },
   health: () => Api.request("/health"),
   listFeeds: () => Api.request("/feeds"),
-  addFeed: (url) => Api.request("/feeds", { method: "POST", body: JSON.stringify({ url }) }),
+  addFeed: (url, category) =>
+    Api.request("/feeds", { method: "POST", body: JSON.stringify({ url, category: category || null }) }),
   deleteFeed: (id) => Api.request(`/feeds/${id}`, { method: "DELETE" }),
-  listArticles: () => Api.request("/articles"),
+  listArticles: (limit = 200) => Api.request(`/articles?limit=${limit}`),
   refresh: () => Api.request("/refresh", { method: "POST" }),
 };
