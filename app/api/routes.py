@@ -1,0 +1,38 @@
+"""Routes de l'API JSON, préfixées par /api."""
+
+from fastapi import APIRouter, HTTPException, Query, status
+
+from app import __version__
+from app.models import Article, Feed, FeedCreate
+from app.services import feeds as feed_service
+
+router = APIRouter(prefix="/api")
+
+
+@router.get("/health")
+def health() -> dict:
+    return {"status": "ok", "version": __version__}
+
+
+@router.get("/feeds", response_model=list[Feed])
+def get_feeds():
+    return feed_service.list_feeds()
+
+
+@router.post("/feeds", response_model=Feed, status_code=status.HTTP_201_CREATED)
+def create_feed(payload: FeedCreate):
+    feed = feed_service.add_feed(str(payload.url), payload.title)
+    if feed is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Ce flux existe déjà.")
+    return feed
+
+
+@router.delete("/feeds/{feed_id}", status_code=status.HTTP_204_NO_CONTENT)
+def remove_feed(feed_id: int):
+    if not feed_service.delete_feed(feed_id):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Flux introuvable.")
+
+
+@router.get("/articles", response_model=list[Article])
+def get_articles(limit: int = Query(50, ge=1, le=500)):
+    return feed_service.list_articles(limit)

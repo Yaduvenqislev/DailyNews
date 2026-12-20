@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daily News</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>Daily News</h1>
+    <span id="status" class="status">Connexion…</span>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Flux RSS</h2>
+      <form id="feed-form">
+        <input id="feed-url" type="url" placeholder="https://exemple.com/rss.xml" required>
+        <button type="submit">Ajouter</button>
+      </form>
+      <p id="feed-error" class="error" hidden></p>
+      <ul id="feed-list"></ul>
+    </section>
+
+    <section>
+      <h2>Articles</h2>
+      <div id="articles" class="masonry"></div>
+    </section>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

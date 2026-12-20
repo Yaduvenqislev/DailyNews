@@ -1,0 +1,27 @@
+"""Schémas de données exposés par l'API."""
+
+from pydantic import BaseModel, HttpUrl
+
+
+class FeedCreate(BaseModel):
+    url: HttpUrl
+    title: str | None = None
+
+
+class Feed(BaseModel):
+    id: int
+    url: str
+    title: str | None
+    enabled: bool
+    created_at: str
+
+
+class Article(BaseModel):
+    id: int
+    feed_id: int
+    feed_title: str | None
+    title: str
+    link: str | None
+    summary: str | None
+    image_url: str | None
+    published_at: str | None
