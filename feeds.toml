@@ -15,6 +15,10 @@
 # Actualisation automatique, en minutes (0 pour la désactiver).
 refresh_minutes = 30
 
+# Durée de conservation des articles, en jours (0 pour tout garder).
+# Les articles plus anciens sont supprimés à chaque actualisation, sauf les archivés.
+retention_days = 7
+
 [[feeds]]
 title = "Le Monde Informatique – Cybersécurité"
 url = "https://www.lemondeinformatique.fr/flux/cybersecurite-conformite.xml"
