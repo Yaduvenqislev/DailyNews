@@ -19,10 +19,48 @@ refresh_minutes = 30
 # Les articles plus anciens sont supprimés à chaque actualisation, sauf les archivés.
 retention_days = 7
 
+# ── CyberSécurité : actus, fuites de données, vulnérabilités (CVE) ──
+
 [[feeds]]
 title = "Le Monde Informatique – Cybersécurité"
 url = "https://www.lemondeinformatique.fr/flux/cybersecurite-conformite.xml"
 category = "CyberSécurité"
+
+[[feeds]]
+title = "ZATAZ"
+url = "https://www.zataz.com/feed/"
+category = "CyberSécurité"
+
+[[feeds]]
+title = "IT-Connect"
+url = "https://www.it-connect.fr/feed/"
+category = "CyberSécurité"
+
+# Alertes et vulnérabilités (CVE) relayées en français par le CERT Santé.
+[[feeds]]
+title = "CERT Santé – Alertes et vulnérabilités"
+url = "https://esante.gouv.fr/rss-alertes-vulnerabilites.xml"
+category = "CyberSécurité"
+
+[[feeds]]
+title = "BleepingComputer"
+url = "https://www.bleepingcomputer.com/feed/"
+category = "CyberSécurité"
+
+[[feeds]]
+title = "The Hacker News"
+url = "https://feeds.feedburner.com/TheHackersNews"
+category = "CyberSécurité"
+
+# Toutes les CVE de gravité haute ou critique : très bavard (des dizaines par jour),
+# en pause par défaut. Passer enabled à true pour l'activer.
+[[feeds]]
+title = "CVEFeed – CVE hautes et critiques"
+url = "https://cvefeed.io/rssfeed/severity/high.xml"
+category = "CyberSécurité"
+enabled = false
+
+# ── IA ──
 
 [[feeds]]
 title = "ActuIA"
@@ -30,11 +68,92 @@ url = "https://www.actuia.com/feed/"
 category = "IA"
 
 [[feeds]]
+title = "Journal du Geek – IA"
+url = "https://www.journaldugeek.com/tag/intelligence-artificielle/feed/"
+category = "IA"
+
+[[feeds]]
+title = "LeBigData"
+url = "https://www.lebigdata.fr/feed"
+category = "IA"
+
+# ── Tech ──
+
+[[feeds]]
 title = "Korben"
 url = "https://korben.info/feed"
 category = "Tech"
 
 [[feeds]]
+title = "Siècle Digital"
+url = "https://www.siecledigital.fr/feed/"
+category = "Tech"
+
+# ── Jeux-Vidéos ──
+
+[[feeds]]
 title = "Gameblog"
 url = "https://www.gameblog.fr/rss.php"
 category = "Jeux-Vidéos"
+
+[[feeds]]
+title = "ActuGaming"
+url = "https://www.actugaming.net/feed/"
+category = "Jeux-Vidéos"
+
+# ── Ferroviaire : SNCF, RATP, Alstom, Siemens Mobility, CAF… ──
+
+# Éditeur de Rail Passion.
+[[feeds]]
+title = "La Vie du Rail"
+url = "https://www.laviedurail.com/feed/"
+category = "Ferroviaire"
+
+[[feeds]]
+title = "Ville, Rail & Transports"
+url = "https://www.ville-rail-transports.com/feed/"
+category = "Ferroviaire"
+
+[[feeds]]
+title = "Railway-News"
+url = "https://railway-news.com/feed/"
+category = "Ferroviaire"
+
+# ── Musique (metal) ──
+
+[[feeds]]
+title = "Metalorgie"
+url = "https://www.metalorgie.com/feed/news"
+category = "Musique"
+
+[[feeds]]
+title = "Blabbermouth"
+url = "https://www.blabbermouth.net/feed"
+category = "Musique"
+
+[[feeds]]
+title = "Metal Injection"
+url = "https://metalinjection.net/feed"
+category = "Musique"
+
+# ── Anime ──
+
+[[feeds]]
+title = "Catsuka"
+url = "https://www.catsuka.com/syndication/rss2/news.php"
+category = "Anime"
+
+[[feeds]]
+title = "Manga-News – Actu anime"
+url = "https://www.manga-news.com/index.php/feed/actuanime"
+category = "Anime"
+
+[[feeds]]
+title = "Adala News"
+url = "https://adala-news.fr/feed/"
+category = "Anime"
+
+[[feeds]]
+title = "Animotaku"
+url = "https://animotaku.fr/feed/"
+category = "Anime"

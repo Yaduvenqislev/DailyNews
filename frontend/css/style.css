@@ -23,6 +23,7 @@
   /* Couleurs des thèmes d'articles (palette douce), attribuées par catégorie. */
   --cat-0: #4f74ad; --cat-1: #b8704a; --cat-2: #4f8a6b;
   --cat-3: #a85d78; --cat-4: #8a7a3a; --cat-5: #7a68b0;
+  --cat-6: #3f8584; --cat-7: #b0605c;
 
   --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-read: "Newsreader", Georgia, "Times New Roman", serif;
@@ -46,6 +47,7 @@
 
   --cat-0: #9db8e3; --cat-1: #e5b08e; --cat-2: #9ccbb0;
   --cat-3: #e0a5ba; --cat-4: #d6c88f; --cat-5: #bdb0e8;
+  --cat-6: #97cfcb; --cat-7: #eaaaa5;
 }
 
 * { box-sizing: border-box; }
