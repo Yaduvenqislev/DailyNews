@@ -1,0 +1,27 @@
+# Service systemd de Daily News, installé par deploy/install.sh.
+# Réglages modifiables dans /etc/daily-news/daily-news.env (puis : systemctl restart daily-news).
+[Unit]
+Description=Daily News (lecteur RSS)
+Documentation=https://github.com/Yaduvenqislev/DailyNews/blob/main/docs/deploiement-proxmox.md
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=dailynews
+Group=dailynews
+WorkingDirectory=/opt/daily-news
+# Valeurs par défaut, surchargées par le fichier d'environnement s'il existe.
+Environment=DAILY_NEWS_HOST=127.0.0.1
+Environment=DAILY_NEWS_PORT=8000
+Environment=DAILY_NEWS_DATA_DIR=/var/lib/daily-news
+EnvironmentFile=-/etc/daily-news/daily-news.env
+# Crée /var/lib/daily-news (base SQLite) au nom de l'utilisateur du service.
+StateDirectory=daily-news
+ExecStart=/opt/daily-news/.venv/bin/uvicorn app.main:app --host ${DAILY_NEWS_HOST} --port ${DAILY_NEWS_PORT} --no-access-log
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

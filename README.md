@@ -23,6 +23,13 @@ Variables d'environnement facultatives : `DAILY_NEWS_PORT`, `DAILY_NEWS_HOST`, `
 `DAILY_NEWS_FEEDS_FILE` (autre fichier de flux), `DAILY_NEWS_AUTO_REFRESH=0` (coupe l'actualisation
 automatique), `DAILY_NEWS_FETCH_TIMEOUT` (secondes, 15 par défaut).
 
+## Déploiement (Proxmox + Tailscale)
+
+Pour faire tourner l'app en service sur un serveur (LXC Debian) et l'ouvrir depuis le téléphone ou
+le laptop via Tailscale : voir [docs/deploiement-proxmox.md](docs/deploiement-proxmox.md). Le script
+[`deploy/install.sh`](deploy/install.sh) installe et met à jour l'app. Sur mobile, l'app peut être
+ajoutée à l'écran d'accueil (manifest + icône).
+
 ## Flux RSS
 
 Les flux se configurent dans [`feeds.toml`](feeds.toml) : titre, URL, thème (`category`) et
@@ -84,8 +91,12 @@ daily-news/
 │       └── feeds.py        # Flux/articles en base, synchro feeds.toml, actualisation
 ├── frontend/
 │   ├── index.html
+│   ├── manifest.json       # Installation sur l'écran d'accueil (PWA)
+│   ├── icons/
 │   ├── css/style.css
 │   └── js/{api.js, app.js}
+├── deploy/                 # Service systemd, script d'installation, config d'exemple
+├── docs/                   # Guide de déploiement
 ├── data/                   # Base SQLite (ignorée par git)
 └── tests/
 ```
