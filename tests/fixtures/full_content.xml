@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel><title>Blog</title><link>https://example.com</link>
+<item>
+  <title>Article complet</title>
+  <link>https://example.com/complet</link>
+  <guid>https://example.com/complet</guid>
+  <description>Court résumé.</description>
+  <content:encoded><![CDATA[<p><img src="/img/une.jpg"></p><h1>Intro</h1><p onclick="x()">Premier <a href="javascript:alert(1)">lien piégé</a> et <a href="/suite">un vrai lien</a>.</p><script>alert(1)</script><iframe src="https://evil.example"></iframe><p style="color:red">Deuxième paragraphe.</p>]]></content:encoded>
+</item>
+<item>
+  <title>Résumé seulement</title>
+  <link>https://example.com/resume</link>
+  <description>Juste un résumé.</description>
+</item>
+</channel></rss>

@@ -3,7 +3,7 @@
 from fastapi import APIRouter, HTTPException, Query, status
 
 from app import __version__
-from app.models import Article, Feed, FeedCreate, RefreshResult
+from app.models import Article, ArticleContent, Feed, FeedCreate, RefreshResult
 from app.services import feeds as feed_service
 
 router = APIRouter(prefix="/api")
@@ -45,3 +45,12 @@ def get_articles(
     category: str | None = None,
 ):
     return feed_service.list_articles(limit, category)
+
+
+@router.get("/articles/{article_id}/content", response_model=ArticleContent)
+def get_article_content(article_id: int):
+    """Texte complet (HTML nettoyé), chargé à l'ouverture de la pop-up."""
+    content = feed_service.get_article_content(article_id)
+    if content is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Article introuvable.")
+    return {"id": article_id, "content": content or None}

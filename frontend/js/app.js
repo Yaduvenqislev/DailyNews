@@ -192,8 +192,10 @@ function renderArticles() {
 // --- Pop-up de lecture -------------------------------------------------------------
 
 const reader = $("#reader");
+let readerArticleId = null;
 
 function openReader(a) {
+  readerArticleId = a.id;
   const img = reader.querySelector(".reader-img");
   img.hidden = !a.image_url;
   img.src = a.image_url || "";
@@ -210,10 +212,32 @@ function openReader(a) {
   const summary = reader.querySelector(".reader-summary");
   summary.textContent = a.summary || "";
   summary.hidden = !a.summary;
-  reader.querySelector(".reader-link").href = a.link || "#";
+  const content = reader.querySelector(".reader-content");
+  content.replaceChildren();
+  content.hidden = true;
+  const link = reader.querySelector(".reader-link");
+  link.href = a.link || "#";
+  link.textContent = a.has_content ? "Voir sur le site" : "Lire l'article";
+  link.classList.toggle("is-secondary", a.has_content);
 
   reader.showModal();
   reader.scrollTop = 0;
+  if (a.has_content) loadReaderContent(a.id, summary, content);
+}
+
+// Le texte complet est chargé à l'ouverture (il ne pèse rien sur la liste des cartes).
+// Le HTML est déjà nettoyé par le serveur (app/services/sanitize.py).
+async function loadReaderContent(id, summary, content) {
+  let html = null;
+  try {
+    html = (await Api.articleContent(id)).content;
+  } catch {
+    return; // on garde le résumé
+  }
+  if (!html || readerArticleId !== id) return;
+  content.innerHTML = html;
+  content.hidden = false;
+  summary.hidden = true;
 }
 
 // --- Chargement --------------------------------------------------------------------
