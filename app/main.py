@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from starlette.types import Scope
 
 from app import __version__, config
 from app.api.routes import router
@@ -43,7 +44,21 @@ async def lifespan(_: FastAPI):
             await task
 
 
+class FrontendFiles(StaticFiles):
+    """Fichiers du front, revalidés à chaque chargement.
+
+    Sans en-tête Cache-Control, le navigateur peut garder une ancienne version
+    de app.js ou style.css après une mise à jour. Avec « no-cache », il
+    redemande le fichier à chaque fois et reçoit un 304 s'il n'a pas changé.
+    """
+
+    async def get_response(self, path: str, scope: Scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 app = FastAPI(title="Daily News", version=__version__, lifespan=lifespan)
 app.include_router(router)
 # Monté en dernier pour que /api/* reste prioritaire.
-app.mount("/", StaticFiles(directory=config.FRONTEND_DIR, html=True), name="frontend")
+app.mount("/", FrontendFiles(directory=config.FRONTEND_DIR, html=True), name="frontend")

@@ -33,3 +33,9 @@ def test_frontend_served(client):
     r = client.get("/")
     assert r.status_code == 200
     assert "Daily News" in r.text
+
+
+def test_frontend_files_revalidated(client):
+    """Le navigateur doit toujours redemander le front, pour voir les mises à jour."""
+    for path in ("/", "/js/app.js", "/css/style.css"):
+        assert client.get(path).headers["cache-control"] == "no-cache"
