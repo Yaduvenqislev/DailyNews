@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS articles (
     title         TEXT NOT NULL,
     link          TEXT,
     summary       TEXT,
+    content       TEXT,
     image_url     TEXT,
     published_at  TEXT,
     fetched_at    TEXT NOT NULL DEFAULT (datetime('now')),
@@ -65,6 +66,9 @@ _MIGRATIONS = {
         "from_config": "INTEGER NOT NULL DEFAULT 0",
         "last_fetched_at": "TEXT",
         "last_error": "TEXT",
+    },
+    "articles": {
+        "content": "TEXT",
     },
 }
 

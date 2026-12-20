@@ -17,5 +17,6 @@ const Api = {
     Api.request("/feeds", { method: "POST", body: JSON.stringify({ url, category: category || null }) }),
   deleteFeed: (id) => Api.request(`/feeds/${id}`, { method: "DELETE" }),
   listArticles: (limit = 200) => Api.request(`/articles?limit=${limit}`),
+  articleContent: (id) => Api.request(`/articles/${id}/content`),
   refresh: () => Api.request("/refresh", { method: "POST" }),
 };

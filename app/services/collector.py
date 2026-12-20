@@ -15,9 +15,12 @@ import feedparser
 import httpx
 
 from app import __version__, config
+from app.services.sanitize import sanitize_html
 
 USER_AGENT = f"DailyNews/{__version__} (lecteur RSS local)"
 SUMMARY_MAX_CHARS = 400
+# Sans <content:encoded>, une description plus longue que ça est l'article complet.
+FULL_DESCRIPTION_MIN_CHARS = 1000
 
 _IMG_SRC = re.compile(r"<img\b[^>]*?\bsrc\s*=\s*[\"']([^\"']+)[\"']", re.IGNORECASE)
 _TAG = re.compile(r"<[^>]+>")
@@ -63,14 +66,36 @@ def parse_entry(entry, base_url: str = "") -> dict | None:
         return None
     link = urljoin(base_url, link) if link else None
     guid = entry.get("id") or link or hashlib.sha1(title.encode()).hexdigest()
+    image_url = extract_image(entry, link or base_url)
     return {
         "guid": guid,
         "title": title or link,
         "link": link,
         "summary": _summary(entry),
-        "image_url": extract_image(entry, link or base_url),
+        "image_url": image_url,
+        "content": extract_content(entry, link or base_url, image_url),
         "published_at": _published(entry),
     }
+
+
+def extract_content(entry, base_url: str = "", image_url: str | None = None) -> str | None:
+    """Texte complet de l'article (HTML nettoyé), quand le flux le fournit.
+
+    On prend <content:encoded> / <content> en priorité, sinon la description
+    si elle est assez longue pour être l'article entier. Renvoie None quand le
+    flux ne donne qu'un résumé : la pop-up affiche alors le résumé.
+    """
+    raw = max((b.get("value", "") for b in entry.get("content", [])), key=len, default="")
+    summary_len = len(_clean_text(entry.get("summary", "")))
+    if not raw:
+        if summary_len < FULL_DESCRIPTION_MIN_CHARS:
+            return None
+        raw, summary_len = entry["summary"], 0
+    content = sanitize_html(raw, base_url, skip_image=image_url)
+    # Un contenu qui ne dit rien de plus que la description n'apporte rien.
+    if len(_clean_text(content)) <= summary_len:
+        return None
+    return content
 
 
 def extract_image(entry, base_url: str = "") -> str | None:

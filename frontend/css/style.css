@@ -361,6 +361,30 @@ body:has(dialog[open]) { overflow: hidden; }
 .reader-meta { margin: 0; color: var(--muted); font-size: .88rem; }
 .reader-summary { margin: 4px 0 6px; font-size: 1.02rem; line-height: 1.6; }
 .reader-link { align-self: flex-start; text-decoration: none; }
+.reader-link.is-secondary { margin-top: 8px; }
+
+/* Texte complet de l'article, quand le flux le fournit. */
+.reader-content {
+  margin: 4px 0 6px;
+  font-family: var(--font-read);
+  font-size: 1.12rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.reader-content > :first-child { margin-top: 0; }
+.reader-content p, .reader-content ul, .reader-content ol,
+.reader-content blockquote, .reader-content figure, .reader-content pre { margin: 0 0 1em; }
+.reader-content h2, .reader-content h3, .reader-content h4 { margin: 1.4em 0 .5em; line-height: 1.25; }
+.reader-content h2 { font-size: 1.35rem; }
+.reader-content h3 { font-size: 1.18rem; }
+.reader-content a { color: inherit; text-decoration-color: var(--c, currentColor); text-underline-offset: 2px; }
+.reader-content img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 6px; }
+.reader-content figcaption { margin-top: 6px; color: var(--muted); font-family: inherit; font-size: .85rem; text-align: center; }
+.reader-content blockquote { padding-left: 14px; border-left: 3px solid var(--c, var(--line)); color: var(--muted); }
+.reader-content pre { padding: 12px; overflow-x: auto; background: var(--surface-2); border-radius: 6px; font-size: .88rem; }
+.reader-content code { font-size: .9em; }
+.reader-content table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: .92rem; }
+.reader-content th, .reader-content td { padding: 4px 8px; border: 1px solid var(--line); }
 
 /* --- Petits écrans ---------------------------------------------------------- */
 

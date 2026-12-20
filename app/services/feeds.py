@@ -123,8 +123,8 @@ def save_articles(feed_id: int, articles: list[dict]) -> int:
             cur = conn.execute(
                 """
                 INSERT OR IGNORE INTO articles
-                    (feed_id, guid, title, link, summary, image_url, published_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                    (feed_id, guid, title, link, summary, content, image_url, published_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     feed_id,
@@ -132,11 +132,18 @@ def save_articles(feed_id: int, articles: list[dict]) -> int:
                     a["title"],
                     a["link"],
                     a["summary"],
+                    a.get("content"),
                     a["image_url"],
                     a["published_at"],
                 ),
             )
             new += cur.rowcount
+            if not cur.rowcount and a.get("content"):
+                # Article déjà connu (ex. enregistré avant cette fonctionnalité).
+                conn.execute(
+                    "UPDATE articles SET content = ? WHERE feed_id = ? AND guid = ?",
+                    (a["content"], feed_id, a["guid"]),
+                )
     return new
 
 
@@ -163,7 +170,9 @@ def _set_fetch_status(feed_id: int, error: str | None) -> None:
 
 def list_articles(limit: int = 50, category: str | None = None) -> list[dict]:
     query = """
-        SELECT a.*, f.title AS feed_title, f.category AS feed_category
+        SELECT a.id, a.feed_id, a.title, a.link, a.summary, a.image_url, a.published_at,
+               a.content IS NOT NULL AS has_content,
+               f.title AS feed_title, f.category AS feed_category
         FROM articles a JOIN feeds f ON f.id = a.feed_id
         WHERE f.enabled = 1
     """
@@ -175,7 +184,18 @@ def list_articles(limit: int = 50, category: str | None = None) -> list[dict]:
     params.append(limit)
     with get_connection() as conn:
         rows = conn.execute(query, params).fetchall()
-    return [dict(r) for r in rows]
+    return [{**dict(r), "has_content": bool(r["has_content"])} for r in rows]
+
+
+def get_article_content(article_id: int) -> str | None:
+    """Texte complet d'un article ; chaîne vide si le flux n'en donne pas."""
+    with get_connection() as conn:
+        row = conn.execute(
+            "SELECT content FROM articles WHERE id = ?", (article_id,)
+        ).fetchone()
+    if row is None:
+        return None
+    return row["content"] or ""
 
 
 def _feed_row(row: sqlite3.Row) -> dict:

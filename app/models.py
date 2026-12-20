@@ -31,6 +31,12 @@ class Article(BaseModel):
     summary: str | None
     image_url: str | None
     published_at: str | None
+    has_content: bool = False
+
+
+class ArticleContent(BaseModel):
+    id: int
+    content: str | None
 
 
 class RefreshResult(BaseModel):
