@@ -138,7 +138,14 @@ function renderCard(a) {
   if (a.feed_category) body.append(el("span", { className: "card-cat" }, a.feed_category));
 
   const h2 = el("h2");
-  h2.append(el("a", { href: a.link || "#", target: "_blank", rel: "noopener" }, a.title));
+  const link = el("a", { href: a.link || "#", target: "_blank", rel: "noopener" }, a.title);
+  // Clic simple : aperçu en pop-up. Ctrl/Cmd/clic molette : ouvre toujours l'original.
+  link.addEventListener("click", (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    openReader(a);
+  });
+  h2.append(link);
   body.append(h2);
 
   if (a.summary) body.append(el("p", { className: "card-summary" }, a.summary));
@@ -180,6 +187,33 @@ function renderArticles() {
     container.append(card);
     masonryObserver.observe(card);
   }
+}
+
+// --- Pop-up de lecture -------------------------------------------------------------
+
+const reader = $("#reader");
+
+function openReader(a) {
+  const img = reader.querySelector(".reader-img");
+  img.hidden = !a.image_url;
+  img.src = a.image_url || "";
+  img.onerror = () => { img.hidden = true; };
+
+  const cat = reader.querySelector(".reader-cat");
+  cat.textContent = a.feed_category || "";
+  cat.hidden = !a.feed_category;
+  reader.style.setProperty("--c", colorOf(a.feed_category));
+
+  reader.querySelector("h2").textContent = a.title;
+  const date = parseUtc(a.published_at);
+  reader.querySelector(".reader-meta").textContent = [a.feed_title, date && fullDate.format(date)].filter(Boolean).join(" · ");
+  const summary = reader.querySelector(".reader-summary");
+  summary.textContent = a.summary || "";
+  summary.hidden = !a.summary;
+  reader.querySelector(".reader-link").href = a.link || "#";
+
+  reader.showModal();
+  reader.scrollTop = 0;
 }
 
 // --- Chargement --------------------------------------------------------------------
@@ -238,15 +272,17 @@ $("#refresh-btn").addEventListener("click", refresh);
 const drawer = $("#sources");
 
 $("#sources-btn").addEventListener("click", () => drawer.showModal());
-drawer.querySelector("[data-close]").addEventListener("click", () => drawer.close());
-// Un clic sur le fond assombri ferme le panneau.
-drawer.addEventListener("click", (e) => {
-  if (e.target === drawer) {
-    const r = drawer.getBoundingClientRect();
+
+// Fermeture des fenêtres : bouton croix ou clic sur le fond assombri (Échap est natif).
+for (const dialog of [drawer, reader]) {
+  dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (e) => {
+    if (e.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
     const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-    if (!inside) drawer.close();
-  }
-});
+    if (!inside) dialog.close();
+  });
+}
 
 function renderFeeds() {
   const list = $("#feed-list");

@@ -71,6 +71,20 @@
     <p class="hint">Les sources marquées « feeds.toml » se modifient dans ce fichier, à la racine du projet.</p>
   </dialog>
 
+  <dialog id="reader" class="reader" aria-labelledby="reader-title">
+    <button class="icon-btn reader-close" type="button" data-close aria-label="Fermer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <img class="reader-img" alt="">
+    <div class="reader-body">
+      <span class="card-cat reader-cat"></span>
+      <h2 id="reader-title"></h2>
+      <p class="reader-meta"></p>
+      <p class="reader-summary"></p>
+      <a class="primary-btn reader-link" target="_blank" rel="noopener">Lire l'article</a>
+    </div>
+  </dialog>
+
   <script src="/js/api.js"></script>
   <script src="/js/app.js"></script>
 </body>
