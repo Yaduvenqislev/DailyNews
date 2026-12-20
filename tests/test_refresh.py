@@ -101,4 +101,6 @@ def test_repo_feeds_file_is_valid():
     from app.feeds_config import load_feeds_config
 
     settings = load_feeds_config(Path(__file__).parent.parent / "feeds.toml")
-    assert {f.category for f in settings.feeds} == {"CyberSécurité", "IA", "Tech", "Jeux-Vidéos"}
+    assert {f.category for f in settings.feeds} == {
+        "CyberSécurité", "IA", "Tech", "Jeux-Vidéos", "Ferroviaire", "Musique", "Anime",
+    }

@@ -10,6 +10,13 @@ function el(tag, attrs = {}, text) {
 // Filtre spécial : articles archivés (gardés indéfiniment).
 const ARCHIVES = Symbol("archives");
 
+// Couleur fixe (index --cat-N de style.css) des thèmes par défaut.
+const CAT_COLORS = 8;
+const THEME_COLORS = {
+  "CyberSécurité": 0, "IA": 1, "Jeux-Vidéos": 2, "Tech": 3,
+  "Anime": 5, "Ferroviaire": 6, "Musique": 7,
+};
+
 const state = {
   articles: [],
   archives: [],
@@ -89,7 +96,14 @@ function relativeTime(date) {
 
 function updateCategoryColors() {
   const cats = [...new Set(state.feeds.map((f) => f.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
-  state.categoryColors = new Map(cats.map((c, i) => [c, `var(--cat-${i % 6})`]));
+  // Les thèmes connus gardent toujours leur couleur ; les autres prennent les suivantes.
+  const used = new Set(cats.map((c) => THEME_COLORS[c]).filter((i) => i !== undefined));
+  const free = [...Array(CAT_COLORS).keys()].filter((i) => !used.has(i));
+  let next = 0;
+  state.categoryColors = new Map(cats.map((c) => {
+    const i = THEME_COLORS[c] ?? (free.length ? free[next++ % free.length] : next++ % CAT_COLORS);
+    return [c, `var(--cat-${i})`];
+  }));
 }
 
 function colorOf(category) {

@@ -31,12 +31,18 @@ Retirer un flux du fichier le supprime de l'application avec ses articles.
 
 Flux par défaut :
 
-| Thème | Source |
+| Thème | Sources |
 |---|---|
-| CyberSécurité | Le Monde Informatique – Cybersécurité & Conformité |
-| IA | ActuIA |
-| Tech | Korben |
-| Jeux-Vidéos | Gameblog |
+| CyberSécurité | Le Monde Informatique, ZATAZ, IT-Connect, CERT Santé (CVE), BleepingComputer, The Hacker News, CVEFeed (en pause) |
+| IA | ActuIA, Journal du Geek – IA, LeBigData |
+| Tech | Korben, Siècle Digital |
+| Jeux-Vidéos | Gameblog, ActuGaming |
+| Ferroviaire | La Vie du Rail, Ville Rail & Transports, Railway-News |
+| Musique | Metalorgie, Blabbermouth, Metal Injection |
+| Anime | Catsuka, Manga-News, Adala News, Animotaku |
+
+Chaque thème par défaut a sa couleur fixe (`THEME_COLORS` dans `frontend/js/app.js`) ; un thème
+ajouté à la main prend une des couleurs restantes.
 
 L'actualisation se fait au démarrage, puis toutes les `refresh_minutes` minutes, ou à la demande
 (bouton « Actualiser les flux » ou `POST /api/refresh`). L'image de chaque article est prise, dans
